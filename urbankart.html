@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UrbanKart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"] {
+  --bg:#0E0B0A; --bg2:#161210; --bg3:#1E1815; --card:#1E1815; --card2:#261F1B;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+  --text:#F5EFE8; --text2:#9E8E82; --text3:#5A4E47;
+  --accent:#FF5C35; --accent2:#FF8A65;
+  --teal:#00BFA5; --blue:#4FC3F7; --yellow:#FFD54F; --red:#FF5252;
+  --shadow:0 20px 60px rgba(0,0,0,0.6); --glow:rgba(255,92,53,0.15);
+}
+[data-theme="light"] {
+  --bg:#FAF7F4; --bg2:#F0EBE5; --bg3:#E8E0D8; --card:#FFFFFF; --card2:#F5EFE8;
+  --border:rgba(0,0,0,0.07); --border2:rgba(0,0,0,0.14);
+  --text:#1A1210; --text2:#7A6A60; --text3:#B0A098;
+  --accent:#E84020; --accent2:#FF6040;
+  --teal:#00897B; --blue:#0288D1; --yellow:#F9A825; --red:#D32F2F;
+  --shadow:0 8px 40px rgba(0,0,0,0.12); --glow:rgba(232,64,32,0.1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:16px;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .4s,color .4s;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+.fade-in{animation:fadeUp .45s cubic-bezier(.22,.68,0,1.2) both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* THEME PILL */
+.theme-pill{
+  position:fixed;top:16px;right:16px;z-index:9999;
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:100px;padding:6px 12px 6px 8px;
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  box-shadow:var(--shadow);transition:all .3s;
+}
+.theme-pill:hover{transform:scale(1.04);}
+.pill-track{width:36px;height:19px;background:var(--bg3);border-radius:100px;position:relative;transition:background .3s;}
+[data-theme="light"] .pill-track{background:var(--accent);}
+.pill-knob{width:13px;height:13px;background:var(--text2);border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .3s,background .3s;}
+[data-theme="light"] .pill-knob{transform:translateX(17px);background:#fff;}
+.pill-lbl{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.5px;}
+.pill-icon{font-size:14px;}
+
+/* SPLASH */
+#splash{align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;text-align:center;padding:40px 24px;}
+.s-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000 30%,transparent 80%);}
+.s-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+.o1{width:340px;height:340px;background:var(--glow);top:-80px;right:-100px;}
+.o2{width:260px;height:260px;background:rgba(0,191,165,.08);bottom:-60px;left:-60px;}
+.s-inner{position:relative;z-index:2;max-width:340px;}
+.wordmark{font-family:'Fraunces',serif;font-size:58px;font-weight:700;letter-spacing:-2.5px;line-height:1;margin-bottom:4px;}
+.wordmark em{color:var(--accent);font-style:italic;}
+.tagline{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:32px;max-width:270px;margin-left:auto;margin-right:auto;}
+.tagline strong{color:var(--text);}
+.chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:36px;}
+.chip{font-size:11px;font-weight:500;color:var(--text2);border:1px solid var(--border2);border-radius:100px;padding:5px 12px;background:var(--card);transition:all .22s;}
+.chip:hover{border-color:var(--accent);color:var(--accent);}
+.chip .d{width:5px;height:5px;border-radius:50%;background:var(--teal);display:inline-block;margin-right:4px;}
+.s-btns{display:flex;flex-direction:column;gap:10px;}
+
+/* BUTTONS */
+.btn{border:none;border-radius:14px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;padding:15px 24px;transition:all .22s;width:100%;}
+.btn-cta{background:var(--accent);color:#fff;box-shadow:0 4px 20px var(--glow),inset 0 1px 0 rgba(255,255,255,.15);}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 8px 32px var(--glow);filter:brightness(1.08);}
+.btn-cta:active{transform:translateY(0);}
+.btn-ghost{background:transparent;color:var(--text);border:1.5px solid var(--border2);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--glow);}
+
+/* AUTH */
+#auth{background:var(--bg);align-items:center;justify-content:center;padding:60px 20px 40px;position:relative;overflow:hidden;}
+.auth-box{background:var(--card);border:1px solid var(--border2);border-radius:28px;padding:34px 30px;width:100%;max-width:390px;position:relative;z-index:2;box-shadow:var(--shadow);}
+.a-brand{text-align:center;margin-bottom:26px;}
+.a-name{font-family:'Fraunces',serif;font-size:26px;font-weight:700;letter-spacing:-.8px;}
+.a-name em{color:var(--accent);font-style:italic;}
+.a-sub{font-size:13px;color:var(--text2);margin-top:4px;}
+.seg{display:flex;background:var(--bg2);border-radius:11px;padding:4px;margin-bottom:26px;}
+.seg-b{flex:1;padding:9px;border:none;background:transparent;color:var(--text2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;transition:all .2s;}
+.seg-b.on{background:var(--accent);color:#fff;box-shadow:0 2px 12px var(--glow);}
+.aform{display:none;flex-direction:column;gap:13px;}
+.aform.on{display:flex;}
+.fl{display:flex;flex-direction:column;gap:5px;}
+.fl-lbl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;}
+.fl-in{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:11px;padding:12px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+.fl-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);}
+.fl-in::placeholder{color:var(--text3);}
+.fl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.consent{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:12px;display:flex;gap:9px;align-items:flex-start;cursor:pointer;}
+.consent input{accent-color:var(--accent);margin-top:2px;cursor:pointer;flex-shrink:0;}
+.consent-txt{font-size:12px;color:var(--text2);line-height:1.5;}
+.consent-txt a{color:var(--accent);text-decoration:none;font-weight:500;}
+.or-sep{display:flex;align-items:center;gap:10px;}
+.or-sep::before,.or-sep::after{content:'';flex:1;height:1px;background:var(--border);}
+.or-sep span{font-size:11px;color:var(--text3);}
+.soc-row{display:flex;gap:8px;}
+.soc{flex:1;padding:11px 8px;background:var(--bg2);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;font-family:'Outfit',sans-serif;}
+.soc:hover{border-color:var(--accent);color:var(--accent);background:var(--glow);}
+
+/* PARTNER */
+#partner{background:var(--bg);}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:15px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;}
+.tb-back{width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s;color:var(--text);flex-shrink:0;}
+.tb-back:hover{border-color:var(--accent);color:var(--accent);}
+.tb-title{font-family:'Fraunces',serif;font-size:18px;font-weight:600;}
+.p-body{padding:22px 20px 100px;overflow-y:auto;flex:1;}
+.eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin-bottom:5px;}
+.sec-h{font-family:'Fraunces',serif;font-size:26px;font-weight:600;letter-spacing:-.5px;margin-bottom:4px;}
+.sec-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5;}
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:24px;}
+.pc{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:18px 15px;cursor:pointer;transition:all .25s;position:relative;}
+.pc:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,0,0,.2);}
+.pc.sel{border-color:var(--accent);background:var(--card2);box-shadow:0 0 0 3px var(--glow);}
+.pc-chk{position:absolute;top:11px;right:11px;width:21px;height:21px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:800;opacity:0;transition:opacity .2s;}
+.pc.sel .pc-chk{opacity:1;}
+.pc-emo{font-size:28px;display:block;margin-bottom:9px;}
+.pc-name{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:2px;}
+.pc-eta{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:2px;}
+.pc-fee{font-size:12px;color:var(--text2);margin-bottom:9px;}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;letter-spacing:.3px;}
+.b-v{background:rgba(255,92,53,.12);color:var(--accent);}
+.b-s{background:rgba(255,213,79,.12);color:var(--yellow);}
+.b-e{background:rgba(0,191,165,.12);color:var(--teal);}
+.b-p{background:rgba(79,195,247,.12);color:var(--blue);}
+.info-box{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:20px;margin-bottom:22px;}
+.ib-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.ib-head::after{content:'';flex:1;height:1px;background:var(--border);}
+.ib-line{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.ib-line:last-child{border-bottom:none;padding-bottom:0;}
+.ib-k{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:7px;}
+.ib-v{font-size:13px;font-weight:600;}
+.v-ok{color:var(--teal);} .v-warn{color:var(--yellow);} .v-bad{color:var(--red);}
+
+/* MAIN APP */
+#app{background:var(--bg);}
+.app-hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 20px;position:sticky;top:0;z-index:100;}
+.hdr-r1{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+.app-logo{font-family:'Fraunces',serif;font-size:22px;font-weight:700;letter-spacing:-.5px;}
+.app-logo em{color:var(--accent);font-style:italic;}
+.hdr-actions{display:flex;gap:8px;align-items:center;}
+.hbtn{width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;position:relative;transition:all .2s;color:var(--text);}
+.hbtn:hover{border-color:var(--accent);}
+.nd{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--bg2);}
+.av{background:var(--accent);color:#fff;font-weight:700;font-size:13px;}
+.loc-bar{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);margin-bottom:10px;}
+.loc-pin{color:var(--accent);font-size:13px;}
+.loc-chg{color:var(--accent);font-weight:600;cursor:pointer;margin-left:2px;}
+.srch{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;}
+.srch input{background:transparent;border:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;outline:none;flex:1;}
+.srch input::placeholder{color:var(--text3);}
+.si{color:var(--text3);font-size:15px;}
+
+.app-body{flex:1;overflow-y:auto;padding:20px 20px 90px;}
+.app-body::-webkit-scrollbar{width:3px;}
+.app-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* TICKER */
+.ticker{background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:9px 14px;margin-bottom:18px;display:flex;align-items:center;gap:10px;overflow:hidden;}
+.t-live{font-size:9px;font-weight:800;letter-spacing:1.5px;color:var(--red);white-space:nowrap;text-transform:uppercase;}
+.t-txt{font-size:12px;color:var(--text2);overflow:hidden;flex:1;white-space:nowrap;}
+.t-scroll{display:inline-block;animation:ticker 24s linear infinite;}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--accent) 0%,#C0392B 100%);border-radius:20px;padding:22px 20px;margin-bottom:22px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;right:-25px;top:-25px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.07);}
+.hero-eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.7);margin-bottom:5px;}
+.hero-title{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:#fff;line-height:1.25;margin-bottom:12px;}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.hchip{font-size:11px;font-weight:600;padding:5px 11px;background:rgba(255,255,255,.15);color:#fff;border-radius:100px;}
+
+/* SECTION HEADS */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.sh h3{font-family:'Fraunces',serif;font-size:18px;font-weight:600;letter-spacing:-.3px;}
+.sh .all{font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;}
+
+/* METRICS */
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;position:relative;overflow:hidden;}
+.mc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--mc-color,var(--accent));border-radius:0 0 16px 16px;transform:scaleX(0);transform-origin:left;transition:transform 1.2s cubic-bezier(.22,.68,0,1);}
+.mc.anim::after{transform:scaleX(var(--mc-w,.7));}
+.mt{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:7px;}
+.mv{font-family:'Fraunces',serif;font-size:28px;font-weight:700;line-height:1;margin-bottom:3px;}
+.mv.ca{color:var(--accent);} .mv.ct{color:var(--teal);} .mv.cy{color:var(--yellow);} .mv.cb{color:var(--blue);}
+.md{font-size:12px;color:var(--text2);}
+.md .up{color:var(--teal);} .md .dn{color:var(--red);}
+
+/* LIVE DOT */
+.live-row{display:flex;align-items:center;gap:7px;margin-bottom:12px;}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;animation:blink 1.6s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,82,82,.4)}50%{opacity:.6;box-shadow:0 0 0 6px rgba(255,82,82,0)}}
+.llbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text2);}
+
+/* ALERTS */
+.alerts{margin-bottom:22px;}
+.al{border-radius:16px;padding:16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;border:1px solid;}
+.al.crit{background:rgba(255,82,82,.06);border-color:rgba(255,82,82,.2);}
+.al.warn{background:rgba(255,213,79,.06);border-color:rgba(255,213,79,.2);}
+.al.good{background:rgba(0,191,165,.06);border-color:rgba(0,191,165,.2);}
+.al-em{font-size:22px;flex-shrink:0;margin-top:1px;}
+.al-t{font-size:13px;font-weight:700;margin-bottom:3px;letter-spacing:-.1px;}
+.al-d{font-size:12px;color:var(--text2);line-height:1.55;}
+.al-pill{display:inline-block;margin-top:7px;font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;letter-spacing:.3px;}
+.pf{background:rgba(0,191,165,.12);color:var(--teal);}
+.px{background:rgba(255,213,79,.12);color:var(--yellow);}
+.pl{background:rgba(255,82,82,.12);color:var(--red);}
+
+/* CATS */
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px;}
+.cats::-webkit-scrollbar{display:none;}
+.cat{background:var(--card);border:1.5px solid var(--border);border-radius:100px;padding:8px 15px;white-space:nowrap;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.cat.on,.cat:hover{border-color:var(--accent);color:var(--accent);background:var(--glow);}
+
+/* PRODUCTS */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;transition:all .22s;position:relative;}
+.pcard:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:0 10px 30px rgba(0,0,0,.15);}
+.pcard:active{transform:scale(.97);}
+.pimg{height:96px;display:flex;align-items:center;justify-content:center;font-size:42px;background:var(--bg2);position:relative;}
+.puk{position:absolute;bottom:6px;left:6px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:6px;}
+.pbody{padding:11px 12px 12px;}
+.pname{font-size:13px;font-weight:600;margin-bottom:2px;line-height:1.3;}
+.psub{font-size:11px;color:var(--text2);margin-bottom:9px;}
+.pfoot{display:flex;align-items:center;justify-content:space-between;}
+.ppr{font-family:'Fraunces',serif;font-size:16px;font-weight:600;}
+.pmrp{text-decoration:line-through;color:var(--text3);font-size:11px;font-weight:400;margin-left:4px;font-family:'Outfit',sans-serif;}
+.add{width:30px;height:30px;background:var(--accent);border:none;border-radius:9px;color:#fff;font-size:20px;font-weight:400;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;line-height:1;}
+.add:hover{transform:scale(1.12);filter:brightness(1.1);}
+.add:active{transform:scale(.95);}
+
+/* TRANSPARENCY */
+.transp{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:20px;margin-bottom:22px;}
+.tr-h{font-family:'Fraunces',serif;font-size:16px;font-weight:600;margin-bottom:13px;}
+.tr-l{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--border);}
+.tr-l:last-child{border-bottom:none;padding-bottom:0;}
+.tr-i{font-size:16px;width:26px;text-align:center;flex-shrink:0;}
+.tr-k{flex:1;font-size:13px;color:var(--text2);}
+.tr-v{font-size:13px;font-weight:600;}
+.tt{font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;margin-left:5px;}
+.tt-ok{background:rgba(0,191,165,.12);color:var(--teal);}
+.tt-w{background:rgba(255,213,79,.12);color:var(--yellow);}
+
+/* RIDER */
+.rider{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:20px;margin-bottom:22px;position:relative;overflow:hidden;}
+.rider::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(79,195,247,.06);}
+.ri-h{font-family:'Fraunces',serif;font-size:16px;font-weight:600;margin-bottom:2px;}
+.ri-s{font-size:12px;color:var(--text2);margin-bottom:13px;}
+.rstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.rs{background:var(--bg2);border-radius:12px;padding:12px 8px;text-align:center;}
+.rs-v{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--blue);}
+.rs-l{font-size:10px;color:var(--text2);margin-top:2px;line-height:1.3;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:flex;padding:10px 8px 20px;z-index:100;}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--text3);cursor:pointer;transition:all .2s;padding:6px 4px;border-radius:12px;font-family:'Outfit',sans-serif;}
+.nb.on{color:var(--accent);background:var(--glow);}
+.ni{font-size:18px;line-height:1;}
+.nl{font-size:10px;font-weight:600;}
+
+/* CART TOAST */
+.ctost{position:fixed;bottom:82px;left:16px;right:16px;z-index:99;background:var(--accent);border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 32px var(--glow);cursor:pointer;transform:translateY(20px);opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.22,.68,0,1.2);}
+.ctost.show{transform:translateY(0);opacity:1;pointer-events:all;}
+.ct-l{display:flex;align-items:center;gap:8px;}
+.ct-c{font-size:13px;font-weight:700;color:rgba(255,255,255,.85);}
+.ct-t{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:#fff;}
+.ct-a{color:rgba(255,255,255,.9);font-size:18px;font-weight:700;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s;}
+.rv.in{opacity:1;transform:translateY(0);}
+
+/* DASHBOARD */
+.dash{padding:20px 20px 90px;}
+.dgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:22px;}
+.dc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.dc-v{font-family:'Fraunces',serif;font-size:22px;font-weight:700;}
+.dc-v.g{color:var(--teal);} .dc-v.y{color:var(--yellow);} .dc-v.r{color:var(--red);}
+.dc-l{font-size:10px;color:var(--text2);margin-top:3px;line-height:1.3;}
+.bch{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:22px;}
+.bch-title{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:15px;}
+.bch-bars{display:flex;align-items:flex-end;gap:8px;height:90px;}
+.bch-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;}
+.bch-bar{width:100%;border-radius:6px 6px 0 0;}
+.bch-lbl{font-size:10px;color:var(--text3);}
+.probs{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;}
+.pr{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.pr-n{font-size:10px;font-weight:800;color:var(--text3);width:20px;flex-shrink:0;}
+.pr-info{flex:1;}
+.pr-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.pr-st{font-size:11px;color:var(--text2);}
+.pr-st.g{color:var(--teal);} .pr-st.y{color:var(--yellow);} .pr-st.r{color:var(--red);}
+.pr-pct{font-size:12px;font-weight:800;}
+.pr-pct.g{color:var(--teal);} .pr-pct.y{color:var(--yellow);} .pr-pct.r{color:var(--red);}
+</style>
+</head>
+<body>
+
+<!-- THEME TOGGLE -->
+<div class="theme-pill" onclick="toggleTheme()">
+  <span class="pill-icon" id="pillIco">🌙</span>
+  <div class="pill-track"><div class="pill-knob"></div></div>
+  <span class="pill-lbl" id="pillLbl">DARK</span>
+</div>
+
+<!-- ══════════ SPLASH ══════════ -->
+<div id="splash" class="screen active">
+  <div class="s-grid"></div>
+  <div class="s-orb o1"></div>
+  <div class="s-orb o2"></div>
+  <div class="s-inner fade-in">
+    <div class="wordmark">Urban<em>Kart</em></div>
+    <p class="tagline">Not the fastest. Not the cheapest.<br><strong>The most reliable &amp; ethical</strong> grocery platform in India.</p>
+    <div class="chips">
+      <span class="chip"><span class="d"></span>FSSAI Compliant</span>
+      <span class="chip"><span class="d"></span>Fair Rider Pay</span>
+      <span class="chip"><span class="d"></span>No Dark Patterns</span>
+      <span class="chip"><span class="d"></span>DPDPA Ready</span>
+    </div>
+    <div class="s-btns">
+      <button class="btn btn-cta" onclick="go('auth','signin')">Sign In</button>
+      <button class="btn btn-ghost" onclick="go('auth','signup')">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ AUTH ══════════ -->
+<div id="auth" class="screen">
+  <div class="s-grid" style="opacity:.4"></div>
+  <div class="s-orb o1" style="opacity:.5"></div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:60px 20px 40px;position:relative;z-index:2;">
+    <div class="auth-box fade-in">
+      <div class="a-brand">
+        <div class="a-name">Urban<em>Kart</em></div>
+        <div class="a-sub">India's responsible commerce platform</div>
+      </div>
+      <div class="seg">
+        <button class="seg-b on" id="ss-i" onclick="sw('signin')">Sign In</button>
+        <button class="seg-b" id="ss-u" onclick="sw('signup')">Sign Up</button>
+      </div>
+
+      <!-- SIGN IN -->
+      <div class="aform on" id="f-signin">
+        <div class="fl"><div class="fl-lbl">Phone / Email</div><input class="fl-in" type="text" placeholder="+91 98765 43210 or email"></div>
+        <div class="fl"><div class="fl-lbl">Password</div><input class="fl-in" type="password" placeholder="Enter password"></div>
+        <div style="text-align:right;margin-top:-5px;"><span style="font-size:12px;color:var(--accent);cursor:pointer;font-weight:600;">Forgot password?</span></div>
+        <button class="btn btn-cta" onclick="go('partner')">Sign In →</button>
+        <div class="or-sep"><span>or continue with</span></div>
+        <div class="soc-row">
+          <button class="soc" onclick="go('partner')">🇬 Google</button>
+          <button class="soc" onclick="go('partner')">📱 OTP</button>
+          <button class="soc" onclick="go('partner')">🍎 Apple</button>
+        </div>
+      </div>
+
+      <!-- SIGN UP -->
+      <div class="aform" id="f-signup">
+        <div class="fl-row">
+          <div class="fl"><div class="fl-lbl">First Name</div><input class="fl-in" type="text" placeholder="Aryan"></div>
+          <div class="fl"><div class="fl-lbl">Last Name</div><input class="fl-in" type="text" placeholder="Mehta"></div>
+        </div>
+        <div class="fl"><div class="fl-lbl">Phone Number</div><input class="fl-in" type="tel" placeholder="+91 98765 43210"></div>
+        <div class="fl"><div class="fl-lbl">Email</div><input class="fl-in" type="email" placeholder="aryan@email.com"></div>
+        <div class="fl"><div class="fl-lbl">Password</div><input class="fl-in" type="password" placeholder="8+ characters"></div>
+        <label class="consent">
+          <input type="checkbox" checked>
+          <span class="consent-txt">I agree to <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>. We collect only what's needed — no hidden sharing. <strong>DPDPA 2023 compliant.</strong></span>
+        </label>
+        <label class="consent">
+          <input type="checkbox">
+          <span class="consent-txt">Send me offers &amp; updates via WhatsApp/SMS. <em>Optional.</em></span>
+        </label>
+        <button class="btn btn-cta" onclick="go('partner')">Create Account →</button>
+        <div class="or-sep"><span>or sign up with</span></div>
+        <div class="soc-row">
+          <button class="soc" onclick="go('partner')">🇬 Google</button>
+          <button class="soc" onclick="go('partner')">📱 OTP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PARTNER ══════════ -->
+<div id="partner" class="screen">
+  <div class="topbar">
+    <div class="tb-back" onclick="go('auth')">←</div>
+    <div class="tb-title">Choose Delivery</div>
+  </div>
+  <div class="p-body fade-in">
+    <div class="eyebrow">Step 2 of 2</div>
+    <div class="sec-h">Pick your partner</div>
+    <div class="sec-sub">Live ETAs from your location · Bandra West, Mumbai — 400050</div>
+
+    <div class="p-grid">
+      <div class="pc sel" onclick="pick(this)">
+        <div class="pc-chk">✓</div>
+        <span class="pc-emo">🚴</span>
+        <div class="pc-name">UK Standard</div>
+        <div class="pc-eta">35–45 min</div>
+        <div class="pc-fee">₹29 delivery fee</div>
+        <span class="badge b-v">★ Best Value</span>
+      </div>
+      <div class="pc" onclick="pick(this)">
+        <div class="pc-chk">✓</div>
+        <span class="pc-emo">⚡</span>
+        <div class="pc-name">Express</div>
+        <div class="pc-eta">18–28 min</div>
+        <div class="pc-fee">₹59 delivery fee</div>
+        <span class="badge b-s">⚡ Speedy</span>
+      </div>
+      <div class="pc" onclick="pick(this)">
+        <div class="pc-chk">✓</div>
+        <span class="pc-emo">🌱</span>
+        <div class="pc-name">EcoRide</div>
+        <div class="pc-eta">45–60 min</div>
+        <div class="pc-fee">₹15 delivery fee</div>
+        <span class="badge b-e">🌿 Eco</span>
+      </div>
+      <div class="pc" onclick="pick(this)">
+        <div class="pc-chk">✓</div>
+        <span class="pc-emo">🛡️</span>
+        <div class="pc-name">SafeRide Pro</div>
+        <div class="pc-eta">40–55 min</div>
+        <div class="pc-fee">₹39 delivery fee</div>
+        <span class="badge b-p">🛡️ Safety+</span>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <div class="ib-head">Full Delivery Transparency</div>
+      <div class="ib-line"><div class="ib-k">🏍️ Rider min wage/delivery</div><div class="ib-v v-ok">₹42 guaranteed</div></div>
+      <div class="ib-line"><div class="ib-k">📍 Speed cap (GPS enforced)</div><div class="ib-v v-ok">40 km/h max</div></div>
+      <div class="ib-line"><div class="ib-k">🛡️ Accident insurance</div><div class="ib-v v-ok">₹5 lakh / rider</div></div>
+      <div class="ib-line"><div class="ib-k">📋 Daily delivery cap</div><div class="ib-v v-ok">≤ 40 orders</div></div>
+      <div class="ib-line"><div class="ib-k">🏪 FSSAI dark store audit</div><div class="ib-v v-warn">Kurla: re-audit pending</div></div>
+    </div>
+
+    <button class="btn btn-cta" onclick="go('app')">Confirm &amp; Start Shopping →</button>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app" class="screen">
+  <div class="app-hdr">
+    <div class="hdr-r1">
+      <div class="app-logo">Urban<em>Kart</em></div>
+      <div class="hdr-actions">
+        <div class="hbtn" onclick="showTab('dash')">🔔<div class="nd"></div></div>
+        <div class="hbtn av">A</div>
+      </div>
+    </div>
+    <div class="loc-bar"><span class="loc-pin">📍</span><span>Bandra West, Mumbai 400050</span><span class="loc-chg">Change ▾</span></div>
+    <div class="srch"><span class="si">🔍</span><input type="text" placeholder="Search groceries, essentials, private labels…"><span class="si">🎙️</span></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="app-body" id="tab-home">
+    <div class="ticker">
+      <span class="t-live">LIVE</span>
+      <div class="t-txt"><span class="t-scroll">✅ FSSAI audit cleared – Andheri &nbsp;·&nbsp; 🚴 Fair wage live across Mumbai &nbsp;·&nbsp; 📉 Discount burn −18% MoM &nbsp;·&nbsp; 🛡️ DPDPA 100% compliant &nbsp;·&nbsp; 📈 NPS +14 pts post-relaunch &nbsp;·&nbsp; ✅ FSSAI audit cleared – Andheri &nbsp;·&nbsp; 🚴 Fair wage live across Mumbai &nbsp;·&nbsp; 📉 Discount burn −18% MoM &nbsp;·&nbsp;</span></div>
+    </div>
+
+    <div class="hero rv">
+      <div class="hero-eyebrow">UrbanKart Rebuilt</div>
+      <div class="hero-title">Reliable, Ethical &amp;<br>Transparently Priced.</div>
+      <div class="hero-chips"><span class="hchip">No Bait Discounts</span><span class="hchip">35–45 min ETA</span><span class="hchip">Fair Rider Wages</span></div>
+    </div>
+
+    <div class="sh rv"><h3>Live Performance</h3><span class="all" onclick="showTab('dash')">Full dashboard →</span></div>
+    <div class="mrow rv">
+      <div class="mc" id="mc1" style="--mc-color:var(--teal);--mc-w:.74;">
+        <div class="mt">Gross Margin</div>
+        <div class="mv ct" id="mv1">—</div>
+        <div class="md"><span class="up" id="md1">—</span></div>
+      </div>
+      <div class="mc" id="mc2" style="--mc-color:var(--accent);--mc-w:.38;">
+        <div class="mt">Discount Burn/Order</div>
+        <div class="mv ca" id="mv2">—</div>
+        <div class="md"><span class="dn" id="md2">—</span></div>
+      </div>
+      <div class="mc" id="mc3" style="--mc-color:var(--blue);--mc-w:.87;">
+        <div class="mt">Rider Satisfaction</div>
+        <div class="mv cb" id="mv3">—</div>
+        <div class="md"><span class="up" id="md3">—</span></div>
+      </div>
+      <div class="mc" id="mc4" style="--mc-color:var(--yellow);--mc-w:.88;">
+        <div class="mt">Compliance Score</div>
+        <div class="mv cy" id="mv4">—</div>
+        <div class="md"><span id="md4" style="color:var(--text2)">—</span></div>
+      </div>
+    </div>
+
+    <div class="live-row rv"><div class="ldot"></div><span class="llbl">Live Problem Monitor</span></div>
+    <div class="alerts rv">
+      <div class="al crit">
+        <div class="al-em">💸</div>
+        <div>
+          <div class="al-t">Unsustainable Unit Economics</div>
+          <div class="al-d">Aggressive discounts eroded margins. Private labels launched + subscription beta rolling out. Burn reduced 18% MoM.</div>
+          <span class="al-pill px">⚙ Actively Rebuilding</span>
+        </div>
+      </div>
+      <div class="al warn">
+        <div class="al-em">🏪</div>
+        <div>
+          <div class="al-t">Dark Store Non-Compliance</div>
+          <div class="al-d">Andheri passed FSSAI re-audit Jan 5. Kurla temperature violation — remediation underway, re-audit Feb 10.</div>
+          <span class="al-pill px">🔄 In Progress</span>
+        </div>
+      </div>
+      <div class="al good">
+        <div class="al-em">🚴</div>
+        <div>
+          <div class="al-t">Rider Safety &amp; Gig-Worker Unrest</div>
+          <div class="al-d">₹42/delivery minimum, ₹5L accident insurance, 40 km/h GPS cap, and grievance portal live across all Mumbai zones.</div>
+          <span class="al-pill pf">✓ Resolved</span>
+        </div>
+      </div>
+      <div class="al good">
+        <div class="al-em">⚖️</div>
+        <div>
+          <div class="al-t">DPDPA / FSSAI / Trust Erosion</div>
+          <div class="al-d">All dark patterns removed. Consent-first UX. DPDPA 2023 compliant. Third-party audit confirmed zero manipulative practices.</div>
+          <span class="al-pill pf">✓ Compliant</span>
+        </div>
+      </div>
+      <div class="al warn">
+        <div class="al-em">🎯</div>
+        <div>
+          <div class="al-t">Weak Market Differentiation</div>
+          <div class="al-d">Moved away from 10-min speed wars. New position: Reliable + Ethical + Private Labels. NPS improved 14 pts post-pivot.</div>
+          <span class="al-pill px">📈 Improving</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cats rv">
+      <div class="cat on">🛒 All</div>
+      <div class="cat">🥛 Dairy</div>
+      <div class="cat">🥦 Vegetables</div>
+      <div class="cat">🍎 Fruits</div>
+      <div class="cat">🧴 Care</div>
+      <div class="cat">🏠 Home</div>
+      <div class="cat" style="border-color:var(--accent);color:var(--accent);">🏷️ UK Brands</div>
+    </div>
+
+    <div class="sh rv"><h3>Daily Essentials</h3><span class="all">See all</span></div>
+    <div class="pgrid rv">
+      <div class="pcard" onclick="addItem(32)">
+        <div class="pimg">🥛<div class="puk">UK Brand</div></div>
+        <div class="pbody">
+          <div class="pname">Full Cream Milk</div><div class="psub">500ml · Amul verified</div>
+          <div class="pfoot"><div class="ppr">₹32<span class="pmrp">₹38</span></div><button class="add">+</button></div>
+        </div>
+      </div>
+      <div class="pcard" onclick="addItem(72)">
+        <div class="pimg">🥚<div class="puk">UK Brand</div></div>
+        <div class="pbody">
+          <div class="pname">Farm Fresh Eggs</div><div class="psub">6 pcs · Free-range</div>
+          <div class="pfoot"><div class="ppr">₹72<span class="pmrp">₹85</span></div><button class="add">+</button></div>
+        </div>
+      </div>
+      <div class="pcard" onclick="addItem(55)">
+        <div class="pimg">🥦</div>
+        <div class="pbody">
+          <div class="pname">Broccoli</div><div class="psub">500g · Local farm</div>
+          <div class="pfoot"><div class="ppr">₹55<span class="pmrp">₹65</span></div><button class="add">+</button></div>
+        </div>
+      </div>
+      <div class="pcard" onclick="addItem(89)">
+        <div class="pimg">🧴<div class="puk">UK Brand</div></div>
+        <div class="pbody">
+          <div class="pname">Hand Wash</div><div class="psub">250ml · Derma-tested</div>
+          <div class="pfoot"><div class="ppr">₹89<span class="pmrp">₹120</span></div><button class="add">+</button></div>
+        </div>
+      </div>
+      <div class="pcard" onclick="addItem(44)">
+        <div class="pimg">🍅</div>
+        <div class="pbody">
+          <div class="pname">Tomatoes</div><div class="psub">1kg · Grade A</div>
+          <div class="pfoot"><div class="ppr">₹44<span class="pmrp">₹52</span></div><button class="add">+</button></div>
+        </div>
+      </div>
+      <div class="pcard" onclick="addItem(129)">
+        <div class="pimg">🫒<div class="puk">UK Brand</div></div>
+        <div class="pbody">
+          <div class="pname">Cold-Press Oil</div><div class="psub">500ml · Groundnut</div>
+          <div class="pfoot"><div class="ppr">₹129<span class="pmrp">₹160</span></div><button class="add">+</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sh rv"><h3>Price Breakdown</h3></div>
+    <div class="transp rv">
+      <div class="tr-h">🔍 Full Transparency — No Hidden Costs</div>
+      <div class="tr-l"><div class="tr-i">📦</div><div class="tr-k">Product cost (no markup)</div><div class="tr-v">₹248<span class="tt tt-ok">Verified</span></div></div>
+      <div class="tr-l"><div class="tr-i">🚴</div><div class="tr-k">Delivery fee (rider keeps ₹42)</div><div class="tr-v">₹29<span class="tt tt-ok">Fair Wage</span></div></div>
+      <div class="tr-l"><div class="tr-i">🏪</div><div class="tr-k">Platform fee (dark store ops)</div><div class="tr-v">₹12<span class="tt tt-ok">Disclosed</span></div></div>
+      <div class="tr-l"><div class="tr-i">🎟️</div><div class="tr-k">Discount applied</div><div class="tr-v">₹0<span class="tt tt-ok">No Bait</span></div></div>
+      <div class="tr-l"><div class="tr-i">🧾</div><div class="tr-k">GST (included in price)</div><div class="tr-v">₹18<span class="tt tt-ok">Transparent</span></div></div>
+    </div>
+
+    <div class="sh rv"><h3>Rider Welfare</h3></div>
+    <div class="rider rv">
+      <div class="ri-h">🏍️ Gig-Worker Dashboard</div>
+      <div class="ri-s">Addressing past unrest with real, measurable change</div>
+      <div class="rstats">
+        <div class="rs"><div class="rs-v">₹42</div><div class="rs-l">Min per delivery</div></div>
+        <div class="rs"><div class="rs-v">87%</div><div class="rs-l">Rider satisfaction</div></div>
+        <div class="rs"><div class="rs-v">0</div><div class="rs-l">Accidents today</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="dash" id="tab-dash" style="display:none;">
+    <div class="sh" style="margin-top:4px;"><h3 style="font-family:'Fraunces',serif;font-size:20px;">Problem Resolution</h3></div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.55;">Live status of all 6 diagnosed issues from the UrbanKart diagnosis deck</p>
+    <div class="dgrid">
+      <div class="dc"><div class="dc-v g">4/6</div><div class="dc-l">Issues resolved or improving</div></div>
+      <div class="dc"><div class="dc-v y">2/6</div><div class="dc-l">In active remediation</div></div>
+      <div class="dc"><div class="dc-v g">78%</div><div class="dc-l">Overall recovery score</div></div>
+    </div>
+    <div class="bch">
+      <div class="bch-title">Recovery Progress — Monthly</div>
+      <div class="bch-bars">
+        <div class="bch-col"><div class="bch-bar" style="height:28%;background:var(--red);"></div><div class="bch-lbl">Oct</div></div>
+        <div class="bch-col"><div class="bch-bar" style="height:38%;background:var(--accent);"></div><div class="bch-lbl">Nov</div></div>
+        <div class="bch-col"><div class="bch-bar" style="height:51%;background:var(--yellow);"></div><div class="bch-lbl">Dec</div></div>
+        <div class="bch-col"><div class="bch-bar" style="height:64%;background:var(--teal);"></div><div class="bch-lbl">Jan</div></div>
+        <div class="bch-col"><div class="bch-bar" style="height:79%;background:var(--teal);"></div><div class="bch-lbl">Feb</div></div>
+        <div class="bch-col"><div class="bch-bar" style="height:88%;background:var(--teal);"></div><div class="bch-lbl">Mar</div></div>
+      </div>
+    </div>
+    <div class="probs">
+      <div class="pr"><div class="pr-n">01</div><div class="pr-info"><div class="pr-name">💸 Unsustainable Unit Economics</div><div class="pr-st y">Private labels live · Sub beta launching Q2</div></div><div class="pr-pct y">68%</div></div>
+      <div class="pr"><div class="pr-n">02</div><div class="pr-info"><div class="pr-name">🎯 Weak Market Differentiation</div><div class="pr-st y">Repositioned: Reliable &amp; Ethical. NPS +14</div></div><div class="pr-pct y">72%</div></div>
+      <div class="pr"><div class="pr-n">03</div><div class="pr-info"><div class="pr-name">🚴 High Last-Mile &amp; Rider Risk</div><div class="pr-st g">GPS cap + fair wage + ₹5L insurance deployed</div></div><div class="pr-pct g">95%</div></div>
+      <div class="pr"><div class="pr-n">04</div><div class="pr-info"><div class="pr-name">✊ Gig-Worker Unrest</div><div class="pr-st g">New wage policy + grievance portal live</div></div><div class="pr-pct g">91%</div></div>
+      <div class="pr"><div class="pr-n">05</div><div class="pr-info"><div class="pr-name">🏪 Dark Store Non-Compliance</div><div class="pr-st y">Andheri ✓ · Kurla re-audit Feb 10</div></div><div class="pr-pct y">60%</div></div>
+      <div class="pr"><div class="pr-n">06</div><div class="pr-info"><div class="pr-name">⚖️ Regulatory Penalties &amp; Trust</div><div class="pr-st g">DPDPA ✓ · FSSAI cleared · Dark patterns removed</div></div><div class="pr-pct g">88%</div></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <button class="nb on" id="bn-home" onclick="showTab('home')"><div class="ni">🏠</div><div class="nl">Home</div></button>
+    <button class="nb" id="bn-search"><div class="ni">🔍</div><div class="nl">Search</div></button>
+    <button class="nb" id="bn-orders"><div class="ni">📦</div><div class="nl">Orders</div></button>
+    <button class="nb" id="bn-dash" onclick="showTab('dash')"><div class="ni">📊</div><div class="nl">Dashboard</div></button>
+    <button class="nb" id="bn-profile"><div class="ni">👤</div><div class="nl">Profile</div></button>
+  </nav>
+
+  <!-- CART TOAST -->
+  <div class="ctost" id="ctoast">
+    <div class="ct-l"><span class="ct-c" id="ctc">0 items</span></div>
+    <div class="ct-t" id="ctt">₹0</div>
+    <div class="ct-a">→</div>
+  </div>
+</div>
+
+<script>
+let cart={count:0,total:0};
+
+function go(id,tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const s=document.getElementById(id);
+  s.classList.add('active');
+  s.querySelectorAll('.fade-in').forEach(el=>{el.style.animation='none';el.offsetHeight;el.style.animation='';});
+  if(tab) setTimeout(()=>sw(tab),10);
+  if(id==='app') setTimeout(initApp,200);
+}
+
+function sw(t){
+  document.getElementById('ss-i').classList.toggle('on',t==='signin');
+  document.getElementById('ss-u').classList.toggle('on',t==='signup');
+  document.getElementById('f-signin').classList.toggle('on',t==='signin');
+  document.getElementById('f-signup').classList.toggle('on',t==='signup');
+}
+
+function pick(el){
+  document.querySelectorAll('.pc').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function showTab(t){
+  document.getElementById('tab-home').style.display=t==='home'?'block':'none';
+  document.getElementById('tab-dash').style.display=t==='dash'?'block':'none';
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  const nb=document.getElementById('bn-'+t);
+  if(nb) nb.classList.add('on');
+  if(t==='home') initReveal();
+}
+
+function addItem(p){
+  cart.count++; cart.total+=p;
+  document.getElementById('ctc').textContent=cart.count+(cart.count===1?' item':' items');
+  document.getElementById('ctt').textContent='₹'+cart.total;
+  document.getElementById('ctoast').classList.add('show');
+}
+
+function initApp(){
+  const metrics=[
+    {v:'18.4%',d:'↑ +3.2% from last month',id:'mc1'},
+    {v:'₹11.2',d:'↓ −18% MoM',id:'mc2'},
+    {v:'87%',d:'↑ was 54% in Oct',id:'mc3'},
+    {v:'88%',d:'2 stores pending audit',id:'mc4'},
+  ];
+  metrics.forEach((m,i)=>setTimeout(()=>{
+    document.getElementById('mv'+(i+1)).textContent=m.v;
+    document.getElementById('md'+(i+1)).textContent=m.d;
+    document.getElementById(m.id).classList.add('anim');
+  },180+i*160));
+  initReveal();
+  setInterval(()=>{
+    const el=document.getElementById('mv1');
+    if(el&&el.textContent!=='—') el.textContent=['18.2%','18.4%','18.7%','18.5%'][Math.floor(Math.random()*4)];
+  },4500);
+}
+
+function initReveal(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});
+  },{threshold:.1});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+}
+
+function toggleTheme(){
+  const h=document.documentElement;
+  const dark=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('pillLbl').textContent=dark?'LIGHT':'DARK';
+  document.getElementById('pillIco').textContent=dark?'☀️':'🌙';
+}
+</script>
+</body>
+</html>
